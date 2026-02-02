@@ -1,0 +1,12 @@
+{
+    "name": "ai-paraphraser",
+    "version": "1.0.0",
+    "type": "module",
+    "dependencies": {
+        "cors": "^2.8.6",
+        "dotenv": "^16.6.1",
+        "express": "^4.22.1",
+        "groq-sdk": "^0.37.0",
+        "stripe": "^14.0.0"
+    }
+}

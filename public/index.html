@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>AI Paraphraser</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        textarea {
+            width: 100%;
+            height: 200px;
+            padding: 10px;
+            box-sizing: border-box;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .free-btn {
+            background: #4CAF50;
+        }
+        
+        .pay-btn {
+            background: #ff9800;
+        }
+        
+        .result-box {
+            background: #f9f9f9;
+            padding: 20px;
+            margin-top: 20px;
+            border-left: 5px solid #4CAF50;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>AI Paraphraser</h1>
+    <textarea id="input" placeholder="Paste your text..."></textarea>
+
+    <div class="controls">
+        <p>Words: <span id="count">0</span> / 1000</p>
+        <div id="buttonArea">
+            <button class="btn free-btn" onclick="run()">Paraphrase</button>
+        </div>
+    </div>
+
+    <div id="output" class="result-box" style="display:none"></div>
+
+    <script>
+        const input = document.getElementById('input');
+        const count = document.getElementById('count');
+        const btnArea = document.getElementById('buttonArea');
+
+        input.addEventListener('input', () => {
+            const wordNum = input.value.trim().split(/\s+/).filter(Boolean).length;
+            count.innerText = wordNum;
+
+            // Switch button if over 1000
+            if (wordNum > 1000) {
+                count.style.color = 'red';
+                btnArea.innerHTML = `<button class="btn pay-btn" onclick="alert('Redirecting to Stripe $1 payment...')">Upgrade for $1</button>`;
+            } else {
+                count.style.color = 'black';
+                btnArea.innerHTML = `<button class="btn free-btn" onclick="run()">Paraphrase</button>`;
+            }
+        });
+
+        async function run() {
+            const output = document.getElementById('output');
+            output.style.display = 'block';
+            output.innerText = "Processing...";
+
+            const res = await fetch('http://localhost:3000/api/paraphrase', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    text: input.value,
+                    userId: 'user_123'
+                })
+            });
+            const data = await res.json();
+            output.innerText = data.result || data.message || "Error occurred.";
+        }
+    </script>
+</body>
+
+</html>
